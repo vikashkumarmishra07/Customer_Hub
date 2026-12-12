@@ -62,8 +62,9 @@ async function runPageSpeedInsightsApi(
   params.append('category', 'seo');
   params.append('category', 'accessibility');
   params.append('category', 'best-practices');
-  if (env.PAGESPEED_API_KEY) {
-    params.set('key', env.PAGESPEED_API_KEY);
+  const apiKey = env.PAGESPEED_API_KEY?.trim().replace(/^['"]|['"]$/g, '');
+  if (apiKey) {
+    params.set('key', apiKey);
   }
 
   const res = await fetch(
@@ -99,8 +100,12 @@ async function runPageSpeedInsightsApi(
   };
 
   if (!res.ok || json.error) {
+    const rawMsg = json.error?.message || `PageSpeed Insights API returned HTTP ${res.status}`;
+    const isAnonQuota = rawMsg.includes('Quota exceeded') && !apiKey;
     throw new AppError(
-      json.error?.message || `PageSpeed Insights API returned HTTP ${res.status}`,
+      isAnonQuota
+        ? 'PAGESPEED_API_KEY is not active on the backend server yet, so Google hit the shared anonymous IP quota. Add PAGESPEED_API_KEY in Render → Environment and wait for Render to redeploy.'
+        : rawMsg,
       502,
       'PSI_API_ERROR'
     );

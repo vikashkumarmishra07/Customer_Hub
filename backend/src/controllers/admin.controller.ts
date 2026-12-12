@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { OrderStatus, PaymentStatus, Prisma, Role } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { env } from '../config/env';
 import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary';
 import { AppError, notFound } from '../utils/errors';
 import { updateOrderStatusStaff } from '../services/order.service';
@@ -616,7 +617,8 @@ export async function listPerformanceSnapshots(
       orderBy: { createdAt: 'desc' },
       take: 20,
     });
-    res.json({ success: true, data: { snapshots } });
+    const pagespeedConfigured = Boolean(env.PAGESPEED_API_KEY?.trim().replace(/^['"]|['"]$/g, ''));
+    res.json({ success: true, data: { snapshots, pagespeedConfigured } });
   } catch (err) {
     next(err);
   }

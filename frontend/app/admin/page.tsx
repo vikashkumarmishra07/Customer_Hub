@@ -175,6 +175,7 @@ export default function AdminDashboardPage() {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [returns, setReturns] = useState<ReturnRequestRecord[]>([]);
   const [perfSnapshots, setPerfSnapshots] = useState<PerformanceSnapshot[]>([]);
+  const [pagespeedConfigured, setPagespeedConfigured] = useState<boolean | null>(null);
   const [staffUsers, setStaffUsers] = useState<StaffUser[]>([]);
   const [activityLogs, setActivityLogs] = useState<ActivityLogItem[]>([]);
   const [inventory, setInventory] = useState<
@@ -324,7 +325,7 @@ export default function AdminDashboardPage() {
           apiRequest<{ reviews: AdminReviewItem[] }>('/admin/reviews'),
           apiRequest<{ payments: PaymentRecord[] }>('/admin/payments'),
           apiRequest<{ returns: ReturnRequestRecord[] }>('/admin/returns'),
-          apiRequest<{ snapshots: PerformanceSnapshot[] }>('/admin/performance'),
+          apiRequest<{ snapshots: PerformanceSnapshot[]; pagespeedConfigured?: boolean }>('/admin/performance'),
           apiRequest<{ users: StaffUser[] }>('/admin/staff'),
           apiRequest<{ policy: typeof policyForm; activityLogs: ActivityLogItem[] }>('/admin/settings'),
         ]);
@@ -337,6 +338,7 @@ export default function AdminDashboardPage() {
         setPayments(payRes.payments);
         setReturns(retRes.returns);
         setPerfSnapshots(perfRes.snapshots);
+        setPagespeedConfigured(perfRes.pagespeedConfigured ?? null);
         setStaffUsers(staffRes.users);
         setPolicyForm(setRes.policy);
         setActivityLogs(setRes.activityLogs);
@@ -1532,7 +1534,11 @@ export default function AdminDashboardPage() {
 
           {/* 15. WEBSITE PERFORMANCE */}
           {tab === 'performance' && (
-            <AdminPerformancePanel snapshots={perfSnapshots} onRefresh={loadData} />
+            <AdminPerformancePanel
+              snapshots={perfSnapshots}
+              pagespeedConfigured={pagespeedConfigured}
+              onRefresh={loadData}
+            />
           )}
 
           {/* 16. SETTINGS & STAFF RBAC */}

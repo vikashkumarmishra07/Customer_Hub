@@ -8,6 +8,7 @@ import { useStoreExtras } from '@/hooks/useStoreExtras';
 
 interface AdminPerformancePanelProps {
   snapshots: PerformanceSnapshot[];
+  pagespeedConfigured?: boolean | null;
   onRefresh: () => Promise<void>;
 }
 
@@ -30,7 +31,11 @@ function StatusBadge({ pass }: { pass: boolean | null }) {
   );
 }
 
-export function AdminPerformancePanel({ snapshots, onRefresh }: AdminPerformancePanelProps) {
+export function AdminPerformancePanel({
+  snapshots,
+  pagespeedConfigured,
+  onRefresh,
+}: AdminPerformancePanelProps) {
   const { showToast } = useStoreExtras();
   const [targetUrl, setTargetUrl] = useState('http://localhost:3000');
   const [strategy, setStrategy] = useState<'mobile' | 'desktop'>('mobile');
@@ -84,6 +89,17 @@ export function AdminPerformancePanel({ snapshots, onRefresh }: AdminPerformance
               Executes real Google Lighthouse audits on localhost URLs or Google PageSpeed Insights v5 API on public URLs. Zero simulated scores.
             </p>
           </div>
+          {pagespeedConfigured !== null && pagespeedConfigured !== undefined && (
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                pagespeedConfigured
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-amber-100 text-amber-800'
+              }`}
+            >
+              {pagespeedConfigured ? 'PageSpeed Key: Active' : 'PageSpeed Key: Not Set on Backend'}
+            </span>
+          )}
         </div>
 
         <form onSubmit={handleRunAudit} className="flex flex-col sm:flex-row gap-3">
