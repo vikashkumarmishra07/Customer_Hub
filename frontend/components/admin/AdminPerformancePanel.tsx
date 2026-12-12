@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Gauge, CheckCircle2, AlertTriangle, Play, Globe, Smartphone, Monitor } from 'lucide-react';
 import { apiRequest } from '@/services/api';
 import { PerformanceSnapshot } from '@/types';
@@ -36,6 +36,12 @@ export function AdminPerformancePanel({ snapshots, onRefresh }: AdminPerformance
   const [strategy, setStrategy] = useState<'mobile' | 'desktop'>('mobile');
   const [running, setRunning] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.origin) {
+      setTargetUrl(window.location.origin);
+    }
+  }, []);
 
   const latestMobile = snapshots.find((s) => s.strategy === 'mobile') ?? null;
   const latestDesktop = snapshots.find((s) => s.strategy === 'desktop') ?? null;
