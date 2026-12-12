@@ -382,8 +382,10 @@ export default function AdminDashboardPage() {
       }
 
       const timer = setInterval(() => {
-        loadData();
-      }, 10000);
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          loadData();
+        }
+      }, 60000);
       return () => {
         es?.close();
         clearInterval(timer);

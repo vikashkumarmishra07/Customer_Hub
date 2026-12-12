@@ -2,9 +2,10 @@ import rateLimit from 'express-rate-limit';
 
 export const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 400,
+  max: 2500,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.path === '/health' || req.originalUrl === '/api/health',
   message: {
     success: false,
     error: { code: 'RATE_LIMITED', message: 'Too many requests, please try again later.' },

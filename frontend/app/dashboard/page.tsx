@@ -96,7 +96,11 @@ function CustomerDashboardContent() {
       } catch {
         // fallback polling handles updates
       }
-      const timer = setInterval(() => loadDashboardData(), 8000);
+      const timer = setInterval(() => {
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          loadDashboardData();
+        }
+      }, 45000);
       return () => {
         es?.close();
         clearInterval(timer);
